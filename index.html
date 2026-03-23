@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>A2Z App</title>
+</head>
+<body>
+
+<h2>Seller - Add Product</h2>
+
+<input id="name" placeholder="Product Name"><br><br>
+<input id="desc" placeholder="Description"><br><br>
+<input id="price" placeholder="Price"><br><br>
+<input id="upi" placeholder="Seller UPI"><br><br>
+
+<button onclick="upload()">Upload Product</button>
+
+<hr>
+
+<h2>Buyer - Products</h2>
+<button onclick="loadProducts()">Load Products</button>
+
+<ul id="list"></ul>
+
+<script>
+const URL = "https://azmtmlpbffsrrqpgmqso.supabase.co";
+const API_KEY = "sb_publishable_xxxxxxxxxxxxxx";
+
+function upload() {
+  let name = document.getElementById("name").value;
+  let desc = document.getElementById("desc").value;
+  let price = document.getElementById("price").value;
+  let upi = document.getElementById("upi").value;
+
+  fetch(URL + "/rest/v1/products", {
+    method: "POST",
+    headers: {
+      "apikey": API_KEY,
+      "Authorization": "Bearer " + API_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: name,
+      description: desc,
+      price: price,
+      image_url: "test",
+      seller_upi: upi
+    })
+  }).then(() => {
+    alert("Product Uploaded!");
+  });
+}
+
+function loadProducts() {
+  fetch(URL + "/rest/v1/products?select=*", {
+    headers: {
+      "apikey": API_KEY,
+      "Authorization": "Bearer " + API_KEY
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach(p => {
+      let item = document.createElement("li");
+      item.innerText = p.name + " - ₹" + p.price;
+      list.appendChild(item);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
